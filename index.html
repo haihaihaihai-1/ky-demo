@@ -1,0 +1,1789 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>研途 · 408 备考平台</title>
+<style>
+:root{
+  --bg:oklch(0.977 0.006 260);
+  --surface:oklch(1 0 0);
+  --surface-2:oklch(0.971 0.004 260);
+  --surface-3:oklch(0.95 0.005 260);
+  --text:oklch(0.24 0.02 270);
+  --text-soft:oklch(0.45 0.015 270);
+  --sub:oklch(0.62 0.01 270);
+  --border:oklch(0.88 0.008 260);
+  --border-strong:oklch(0.78 0.012 260);
+  --accent:oklch(0.575 0.205 275);
+  --accent-2:oklch(0.66 0.16 205);
+  --accent-grad:linear-gradient(135deg,oklch(0.575 0.205 275),oklch(0.62 0.21 300));
+  --hero-grad:linear-gradient(135deg,oklch(0.575 0.205 275),oklch(0.66 0.16 205));
+  --warm-grad:linear-gradient(135deg,oklch(0.72 0.16 55),oklch(0.68 0.19 25));
+  --correct:oklch(0.62 0.15 158);
+  --correct-bg:color-mix(in oklch,oklch(0.62 0.15 158) 14%,transparent);
+  --wrong:oklch(0.58 0.19 26);
+  --wrong-bg:color-mix(in oklch,oklch(0.58 0.19 26) 12%,transparent);
+  --warn:oklch(0.72 0.14 68);
+  --shadow-sm:0 1px 3px rgba(32,36,84,.06);
+  --shadow:0 4px 16px rgba(32,36,84,.09);
+  --shadow-lg:0 10px 32px rgba(32,36,84,.13);
+  --ease:cubic-bezier(.22,.61,.36,1);
+  --font:"Inter",-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+}
+[data-theme="dark"]{
+  --bg:oklch(0.2 0.012 270);
+  --surface:oklch(0.24 0.014 270);
+  --surface-2:oklch(0.27 0.014 270);
+  --surface-3:oklch(0.31 0.014 270);
+  --text:oklch(0.94 0.005 270);
+  --text-soft:oklch(0.76 0.01 270);
+  --sub:oklch(0.6 0.01 270);
+  --border:oklch(0.35 0.012 270);
+  --border-strong:oklch(0.45 0.014 270);
+  --accent:oklch(0.68 0.17 275);
+  --accent-2:oklch(0.74 0.13 205);
+  --shadow-sm:0 1px 3px rgba(0,0,0,.3);
+  --shadow:0 4px 16px rgba(0,0,0,.35);
+  --shadow-lg:0 10px 32px rgba(0,0,0,.45);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{font-size:15px}
+body{
+  font-family:var(--font);background:var(--bg);color:var(--text);
+  line-height:1.6;min-height:100vh;-webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(circle at 12% 6%,color-mix(in oklch,var(--accent) 8%,transparent),transparent 34%),
+                   radial-gradient(circle at 88% 92%,color-mix(in oklch,var(--accent-2) 8%,transparent),transparent 30%);
+}
+a{color:var(--accent);text-decoration:none}
+.wrap{max-width:800px;margin:0 auto;padding:14px 16px 110px}
+.view{display:none}
+.view.show{display:block;animation:fadeIn .28s var(--ease)}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.9);opacity:0}100%{transform:scale(1);opacity:1}}
+
+/* ── 顶栏 ── */
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;
+  padding:12px 4px;margin:-4px -4px 6px;
+  background:color-mix(in oklch,var(--bg) 82%,transparent);backdrop-filter:blur(18px);
+  border-bottom:1px solid var(--border)}
+.topbar h1{font-size:17px;font-weight:800;letter-spacing:-.02em;flex:1}
+.topbar .logo{width:30px;height:30px;border-radius:9px;background:var(--accent-grad);
+  display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:14px}
+.icon-btn{width:36px;height:36px;border-radius:10px;border:1px solid var(--border);
+  background:var(--surface);color:var(--text-soft);cursor:pointer;display:flex;
+  align-items:center;justify-content:center;transition:all .18s var(--ease)}
+.icon-btn:hover{border-color:var(--accent);color:var(--accent)}
+.icon-btn:active{transform:scale(.93)}
+.icon-btn svg{width:18px;height:18px}
+
+/* ── 卡片 ── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;
+  padding:16px 18px;box-shadow:var(--shadow-sm);margin-bottom:14px;transition:all .2s var(--ease)}
+.card:hover{box-shadow:var(--shadow)}
+.sec-title{font-size:13px;font-weight:600;color:var(--sub);margin:18px 4px 8px;
+  letter-spacing:.04em;display:flex;align-items:center;gap:6px}
+.sec-title:first-child{margin-top:2px}
+
+/* ── 倒计时 hero ── */
+.hero{position:relative;overflow:hidden;background:var(--surface);border:1px solid var(--border);
+  border-radius:18px;padding:20px;box-shadow:var(--shadow);margin-bottom:14px}
+.hero::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:var(--hero-grad)}
+.hero .days{font-size:44px;font-weight:800;letter-spacing:-.03em;line-height:1.1;
+  background:var(--hero-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .days small{font-size:15px;font-weight:600;color:var(--text-soft);-webkit-text-fill-color:var(--text-soft)}
+.hero .meta{color:var(--text-soft);font-size:13px;margin-top:4px}
+.hero .school{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:5px 12px;
+  border-radius:999px;background:color-mix(in oklch,var(--accent) 10%,transparent);
+  color:var(--accent);font-size:13px;font-weight:500}
+.hero .row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+
+/* ── 按钮 ── */
+.btn{border:none;cursor:pointer;font-family:var(--font);font-size:14px;font-weight:600;
+  padding:10px 20px;border-radius:12px;transition:all .18s var(--ease);display:inline-flex;
+  align-items:center;gap:7px;justify-content:center}
+.btn.pri{background:var(--accent-grad);color:#fff;box-shadow:var(--shadow)}
+.btn.pri:hover{transform:translateY(-1px);box-shadow:var(--shadow-lg)}
+.btn.pri:active{transform:scale(.96)}
+.btn.ghost{background:var(--surface-2);color:var(--text-soft);border:1px solid var(--border)}
+.btn.ghost:hover{border-color:var(--accent);color:var(--accent)}
+.btn.block{width:100%}
+.btn.done-state{background:var(--correct-bg);color:var(--correct);border:1px dashed color-mix(in oklch,var(--correct) 40%,transparent)}
+
+/* ── 今日计划 ── */
+.plan-item{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;
+  border:1px solid var(--border);background:var(--surface-2);margin-bottom:9px;
+  transition:all .18s var(--ease);cursor:pointer}
+.plan-item:hover{border-color:var(--accent);transform:translateX(3px)}
+.plan-item .subj-badge{width:38px;height:38px;border-radius:11px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#fff}
+.plan-item .info{flex:1;min-width:0}
+.plan-item .info .t{font-size:14px;font-weight:600}
+.plan-item .info .d{font-size:12px;color:var(--sub);margin-top:2px}
+.plan-item .check{width:22px;height:22px;border-radius:50%;border:2px solid var(--border-strong);
+  flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#fff;
+  transition:all .18s var(--ease)}
+.plan-item.done .check{background:var(--correct);border-color:var(--correct)}
+.plan-item.done .info .t{color:var(--sub);text-decoration:line-through}
+.progress-line{height:6px;border-radius:99px;background:var(--surface-3);overflow:hidden;margin-top:8px}
+.progress-line i{display:block;height:100%;border-radius:99px;background:var(--accent-grad);
+  transition:width .4s var(--ease)}
+
+/* ── 科目掌握度 ── */
+.subj-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.subj-card{border-radius:16px;border:1px solid var(--border);background:var(--surface);
+  padding:14px;box-shadow:var(--shadow-sm);transition:all .2s var(--ease);cursor:pointer}
+.subj-card:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.subj-card .name{font-size:14px;font-weight:700;display:flex;align-items:center;gap:7px}
+.subj-card .name .dot{width:9px;height:9px;border-radius:50%}
+.subj-card .mastery{font-size:26px;font-weight:800;letter-spacing:-.02em;margin-top:8px}
+.subj-card .stat{font-size:12px;color:var(--sub);margin-top:2px}
+.bar{height:7px;border-radius:99px;background:var(--surface-3);overflow:hidden;margin-top:9px}
+.bar i{display:block;height:100%;border-radius:99px;transition:width .5s var(--ease)}
+
+/* ── 周刷题柱状图 ── */
+.week-bars{display:flex;align-items:flex-end;gap:8px;height:110px;padding:6px 2px 0}
+.week-bars .wb{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
+.week-bars .wb .col{width:100%;max-width:36px;border-radius:8px 8px 4px 4px;
+  background:color-mix(in oklch,var(--accent) 22%,var(--surface-3));
+  transition:height .5s var(--ease);position:relative;min-height:4px}
+.week-bars .wb.today .col{background:var(--accent-grad)}
+.week-bars .wb .v{font-size:11px;color:var(--sub);font-weight:600}
+.week-bars .wb .l{font-size:11px;color:var(--sub)}
+
+/* ── 登录 ── */
+.auth-wrap{max-width:420px;margin:9vh auto 0;padding:0 20px}
+.auth-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;
+  padding:26px;box-shadow:var(--shadow-lg)}
+.auth-card .brand{display:flex;align-items:center;gap:11px;margin-bottom:20px}
+.auth-card .brand .logo{width:40px;height:40px;border-radius:12px;background:var(--accent-grad);
+  display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:17px}
+.auth-card .brand h1{font-size:19px;font-weight:800;letter-spacing:-.02em}
+.auth-card .brand p{font-size:12px;color:var(--sub)}
+.field{margin-bottom:13px}
+.field label{display:block;font-size:12.5px;font-weight:600;color:var(--text-soft);margin-bottom:6px}
+.field input{width:100%;padding:11px 13px;border-radius:12px;border:1px solid var(--border);
+  background:var(--surface-2);color:var(--text);font-size:14px;font-family:var(--font);
+  outline:none;transition:border .18s var(--ease)}
+.field input:focus{border-color:var(--accent);background:var(--surface)}
+.auth-switch{text-align:center;font-size:13px;color:var(--sub);margin-top:15px}
+.auth-switch b{color:var(--accent);cursor:pointer;font-weight:600}
+.auth-tip{font-size:12px;color:var(--sub);text-align:center;margin-top:12px;line-height:1.5}
+
+/* ── 底部 Dock ── */
+.bottom-nav{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+  z-index:50;display:flex;gap:4px;padding:7px;border-radius:24px;
+  background:color-mix(in oklch,var(--surface) 78%,transparent);backdrop-filter:blur(18px);
+  border:1px solid var(--border);box-shadow:var(--shadow-lg);max-width:calc(100vw - 24px)}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 16px;
+  border-radius:17px;border:none;background:transparent;color:var(--sub);cursor:pointer;
+  font-family:var(--font);font-size:10.5px;font-weight:600;transition:all .2s var(--ease)}
+.nav-item svg{width:21px;height:21px}
+.nav-item.active{background:color-mix(in oklch,var(--accent) 13%,transparent);color:var(--accent)}
+.nav-item:active{transform:scale(.92)}
+
+/* ── toast / 空态 ── */
+#toast{position:fixed;top:16px;left:50%;transform:translateX(-50%) translateY(-70px);z-index:99;
+  background:oklch(0.24 0.014 270);color:#fff;padding:9px 20px;border-radius:999px;
+  font-size:13px;box-shadow:var(--shadow-lg);transition:transform .3s var(--ease);pointer-events:none}
+#toast.show{transform:translateX(-50%) translateY(0)}
+.empty{text-align:center;color:var(--sub);padding:34px 10px;font-size:13px}
+.empty .big{font-size:34px;margin-bottom:8px}
+
+/* ── 弹层 ── */
+.drawer-mask{position:fixed;inset:0;background:rgba(15,18,40,.42);z-index:60;opacity:0;
+  pointer-events:none;transition:opacity .25s var(--ease)}
+.drawer-mask.show{opacity:1;pointer-events:auto}
+.sheet{position:fixed;bottom:0;left:50%;transform:translateX(-50%) translateY(105%);z-index:61;
+  width:100%;max-width:800px;background:var(--surface);border-radius:22px 22px 0 0;
+  padding:10px 20px calc(24px + env(safe-area-inset-bottom));transition:transform .3s var(--ease);
+  box-shadow:0 -10px 40px rgba(0,0,0,.2);max-height:82vh;overflow-y:auto}
+.sheet.show{transform:translateX(-50%) translateY(0)}
+.sheet .handle{width:44px;height:5px;border-radius:99px;background:var(--border-strong);margin:6px auto 14px}
+.sheet h2{font-size:16px;font-weight:800;margin-bottom:14px;letter-spacing:-.01em}
+
+@media(max-width:640px){
+  html{font-size:14px}
+  .subj-grid{grid-template-columns:1fr 1fr}
+}
+
+/* ── 刷题页 ── */
+.study-top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.study-top .kp-chip{flex:1;min-width:0}
+.kp-chip .t{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kp-chip .d{font-size:11.5px;color:var(--sub);margin-top:1px}
+.quiz-card{position:relative;background:var(--surface);border:1px solid var(--border);
+  border-radius:16px;padding:18px;box-shadow:var(--shadow);margin-bottom:12px;overflow:hidden}
+.quiz-card::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:var(--accent-grad)}
+.quiz-card .q-meta{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.badge{font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:999px;
+  background:var(--surface-3);color:var(--text-soft)}
+.badge.accent{background:color-mix(in oklch,var(--accent) 12%,transparent);color:var(--accent)}
+.quiz-card .stem{font-size:15px;line-height:1.75;margin-bottom:14px;white-space:pre-wrap}
+.opt{display:flex;align-items:flex-start;gap:11px;padding:11px 13px;border-radius:14px;
+  border:1px solid var(--border);margin-bottom:9px;cursor:pointer;transition:all .16s var(--ease);
+  background:var(--surface-2);font-size:14px;line-height:1.55}
+.opt:hover{border-color:var(--accent);transform:translateX(3px)}
+.opt .k{width:27px;height:27px;border-radius:9px;flex-shrink:0;display:flex;align-items:center;
+  justify-content:center;font-weight:700;font-size:13px;background:var(--surface-3);color:var(--text-soft)}
+.opt.sel{border-color:var(--accent);background:color-mix(in oklch,var(--accent) 9%,var(--surface));
+  box-shadow:0 0 0 3px color-mix(in oklch,var(--accent) 18%,transparent)}
+.opt.sel .k{background:var(--accent);color:#fff}
+.opt.correct{border-color:var(--correct);background:var(--correct-bg)}
+.opt.correct .k{background:var(--correct);color:#fff}
+.opt.wrong{border-color:var(--wrong);background:var(--wrong-bg)}
+.opt.wrong .k{background:var(--wrong);color:#fff}
+.fill-blank{display:inline-block;min-width:90px;border:none;border-bottom:2px solid var(--accent);
+  background:transparent;color:var(--accent);font-size:15px;font-weight:600;text-align:center;
+  outline:none;font-family:var(--font);padding:1px 4px}
+.expl{background:var(--surface);border:1px solid var(--border);border-radius:16px;
+  padding:16px;box-shadow:var(--shadow-sm);animation:fadeIn .3s var(--ease)}
+.expl .head{display:flex;align-items:center;gap:9px;margin-bottom:10px;font-weight:700;font-size:15px}
+.expl .head .mark{width:28px;height:28px;border-radius:9px;display:flex;align-items:center;
+  justify-content:center;color:#fff;font-size:15px}
+.expl .sec{font-size:13px;line-height:1.7;margin-bottom:8px}
+.expl .sec b{font-weight:600}
+.expl .ok-block{border-left:3px solid var(--correct);padding:8px 12px;border-radius:8px;
+  background:var(--correct-bg);font-size:13px;line-height:1.7;margin-bottom:9px}
+.expl .wrong-block{border-left:3px solid var(--wrong);padding:8px 12px;border-radius:8px;
+  background:var(--wrong-bg);font-size:12.5px;line-height:1.7;margin-bottom:9px}
+.kp-layer{background:var(--surface);border:1px solid var(--border);border-radius:18px;
+  padding:20px;box-shadow:var(--shadow);animation:fadeIn .3s var(--ease)}
+.kp-layer .kl-title{font-size:16px;font-weight:800;margin-bottom:12px;letter-spacing:-.01em}
+.kp-layer .kl-block{margin-bottom:11px;padding:10px 13px;border-radius:12px;background:var(--surface-2);
+  font-size:13px;line-height:1.7;border-left:4px solid var(--accent)}
+.kp-layer .kl-block b{font-weight:600}
+.kp-layer .kl-block.dist{border-left-color:var(--warn)}
+.kp-layer .kl-block.anchor{border-left-color:var(--accent-2)}
+.intro-layer{background:var(--surface);border:1px solid var(--border);border-radius:18px;
+  padding:20px;box-shadow:var(--shadow);animation:fadeIn .3s var(--ease);margin-bottom:12px}
+.intro-layer h3{font-size:16px;font-weight:800;margin-bottom:9px}
+.intro-layer p{font-size:13.5px;line-height:1.8;color:var(--text-soft);margin-bottom:8px}
+.review-pick .opt{border-style:dashed}
+.stats-strip{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.stat-pill{flex:1;min-width:72px;background:var(--surface);border:1px solid var(--border);
+  border-radius:14px;padding:10px 12px;text-align:center}
+.stat-pill .n{font-size:19px;font-weight:800}
+.stat-pill .l{font-size:11px;color:var(--sub);margin-top:1px}
+
+/* ── 学习路径视图 ── */
+.ch-path{margin-bottom:10px;overflow:hidden}
+.ch-path-head{display:flex;align-items:center;gap:9px;padding:12px 15px;cursor:pointer;
+  background:var(--surface);border:1px solid var(--border);border-radius:14px 14px 0 0;
+  transition:all .18s var(--ease)}
+.ch-path-head:hover{border-color:var(--accent)}
+.ch-path-head .ch-num{width:30px;height:30px;border-radius:10px;flex-shrink:0;
+  background:var(--accent-grad);color:#fff;display:flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:13px}
+.ch-path-head .ch-t{flex:1;min-width:0}
+.ch-path-head .ch-t .a{font-size:14px;font-weight:700}
+.ch-path-head .ch-t .b{font-size:11.5px;color:var(--sub);margin-top:1px}
+.ch-path-head .ch-s{font-size:12px;color:var(--sub);flex-shrink:0}
+.ch-path-body{border:1px solid var(--border);border-top:none;border-radius:0 0 14px 14px;
+  background:var(--surface-2);padding:8px 10px}
+.kp-path{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:11px;
+  cursor:pointer;transition:all .15s var(--ease);position:relative;border:1px solid transparent}
+.kp-path:hover{background:var(--surface);border-color:var(--border)}
+.kp-path .kp-dot{width:26px;height:26px;border-radius:9px;flex-shrink:0;display:flex;
+  align-items:center;justify-content:center;font-weight:700;font-size:12px;color:#fff}
+.kp-path .kp-info{flex:1;min-width:0}
+.kp-path .kp-info .a{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kp-path .kp-info .b{font-size:11px;color:var(--sub);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kp-path .kp-state{font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;flex-shrink:0}
+.kp-path.locked{opacity:.55;cursor:not-allowed}
+.kp-path.locked:hover{background:transparent}
+.kp-path.current{background:var(--surface);border-color:var(--accent);
+  box-shadow:0 0 0 3px color-mix(in oklch,var(--accent) 14%,transparent)}
+.kp-path .dep-line{position:absolute;left:22px;top:-8px;bottom:auto;width:0;height:8px;
+  border-left:2px dashed var(--border-strong)}
+.kp-path.dep-has{margin-top:8px}
+.dep-tag{font-size:10.5px;color:var(--sub);padding-left:36px;margin:-4px 0 4px}
+.dep-tag b{color:var(--accent);font-weight:600}
+.kl-deps{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:11px}
+.kl-deps .dt{font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:999px}
+.kl-deps .dt.ok{background:var(--correct-bg);color:var(--correct)}
+.kl-deps .dt.no{background:var(--wrong-bg);color:var(--wrong)}
+.kl-deps .dt.unlocks{background:color-mix(in oklch,var(--accent-2) 14%,transparent);color:var(--accent-2)}
+</style>
+</head>
+<body>
+
+<div class="wrap" id="app">
+
+  <!-- 顶栏 -->
+  <div class="topbar" id="topbar" style="display:none">
+    <div class="logo">研</div>
+    <h1 id="pageTitle">研途</h1>
+    <button class="icon-btn" onclick="toggleTheme()" id="themeBtn" title="切换主题">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3L19 19M19 5l-1.7 1.7M6.7 17.3L5 19"/></svg>
+    </button>
+  </div>
+
+  <!-- 登录/注册 -->
+  <div class="view" id="view-auth">
+    <div class="auth-wrap">
+      <div class="auth-card">
+        <div class="brand">
+          <div class="logo">研</div>
+          <div>
+            <h1>研途 · 408</h1>
+            <p>计算机考研自适应学习平台</p>
+          </div>
+        </div>
+        <div id="authFields">
+          <div class="field" id="fName" style="display:none">
+            <label>昵称</label>
+            <input id="inName" placeholder="怎么称呼你">
+          </div>
+          <div class="field">
+            <label>邮箱</label>
+            <input id="inEmail" type="email" placeholder="you@example.com">
+          </div>
+          <div class="field">
+            <label>密码</label>
+            <input id="inPass" type="password" placeholder="至少 6 位">
+          </div>
+          <div class="field" id="fExam" style="display:none">
+            <label>考试日期（可选，用于倒计时）</label>
+            <input id="inExam" type="date">
+          </div>
+          <div class="field" id="fSchool" style="display:none">
+            <label>目标院校（可选）</label>
+            <input id="inSchool" placeholder="如：浙江大学">
+          </div>
+        </div>
+        <button class="btn pri block" id="authBtn" onclick="doAuth()">登 录</button>
+        <button class="btn ghost block" style="margin-top:10px;border-style:dashed" onclick="quickLogin()">🎓 一键体验（内置账号）</button>
+        <div class="auth-switch" id="authSwitch">还没有账号？<b onclick="switchAuth()">立即注册</b></div>
+        <div class="auth-tip" id="authTip"></div>
+        <div style="text-align:center;font-size:10px;color:var(--sub);margin-top:10px" id="buildTag">build v4 · 存储<span id="storeMode"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 主页：倒计时 + 计划 + 科目 + 周数据 -->
+  <div class="view" id="view-home" style="display:none">
+    <div class="hero">
+      <div class="days" id="daysLeft">-- <small>天</small></div>
+      <div class="meta" id="examMeta">距 2027 年全国硕士研究生招生考试初试</div>
+      <div class="school" id="schoolTag" style="display:none"></div>
+      <div class="row">
+        <button class="btn pri" id="ckBtn" onclick="doCheckin()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+          <span id="ckLabel">今日打卡</span>
+        </button>
+        <div style="font-size:13px;color:var(--text-soft)">连续打卡 <b id="streakNum" style="font-size:17px;color:var(--accent)">0</b> 天</div>
+      </div>
+    </div>
+
+    <div class="sec-title">今日计划 <span id="planProgress" style="color:var(--accent)"></span></div>
+    <div id="planList"><div class="empty">加载中…</div></div>
+
+    <div class="sec-title">科目掌握度</div>
+    <div class="subj-grid" id="subjGrid"></div>
+
+    <div class="sec-title">近 7 天刷题量</div>
+    <div class="card">
+      <div class="week-bars" id="weekBars"></div>
+    </div>
+
+    <div class="sec-title">真题模考</div>
+    <div class="card" id="paperCard">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+        <div>
+          <div style="font-weight:700;font-size:14px" id="paperTitle">408 历年真题</div>
+          <div style="font-size:12px;color:var(--sub);margin-top:2px" id="paperDesc">整卷计时模考 · 150 分制 · 四科合卷</div>
+        </div>
+        <button class="btn ghost" onclick="route('exam')">进入模考</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 刷题页 -->
+  <div class="view" id="view-study" style="display:none">
+    <div id="studyHead" style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 2px 12px">
+      <div style="font-size:13px;color:var(--text-soft)">今日已做 <b id="stToday" style="color:var(--accent)">0</b> 题 · 对 <b id="stCorrect" style="color:var(--correct)">0</b></div>
+      <div style="display:flex;gap:6px">
+        <button class="icon-btn" style="width:auto;padding:0 12px;font-size:12.5px;font-weight:600" onclick="showReview()" id="reviewBtn">待复习 <b id="reviewCount">0</b></button>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:12px" id="studyTabs">
+      <button class="btn ghost active" style="flex:1;font-size:13px" id="tabPath" onclick="switchStudyTab('path')">🗺 学习路径</button>
+      <button class="btn ghost" style="flex:1;font-size:13px" id="tabPush" onclick="switchStudyTab('push')">⚡ 智能推题</button>
+    </div>
+    <div id="studyBody"></div>
+  </div>
+
+  <!-- 模考页 -->
+  <div class="view" id="view-exam" style="display:none">
+    <div id="examHome">
+      <div class="sec-title">真题卷</div>
+      <div class="card" id="papersList"></div>
+      <div class="sec-title">单科练习卷</div>
+      <div class="card" style="cursor:pointer" onclick="startMock()">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+          <div>
+            <div style="font-weight:700;font-size:14px">数据结构客观题练习卷</div>
+            <div style="font-size:12px;color:var(--sub);margin-top:2px">随机 20 题 · 每题 2 分 · 满分 40 · 计时</div>
+          </div>
+          <button class="btn pri">开始</button>
+        </div>
+      </div>
+      <div class="auth-tip">真题卷按 408 官方卷面结构组装（单选 2 分 × 40 + 大题 10 分 × 7）。当前试点阶段仅 ds 有题库，客观题先行，分析题待真题导入后开放。</div>
+    </div>
+    <div id="examRun" style="display:none">
+      <div class="card" style="position:sticky;top:58px;z-index:10;display:flex;align-items:center;justify-content:space-between">
+        <div style="font-weight:700;font-size:14px" id="examTimer">00:00</div>
+        <div style="font-size:13px;color:var(--sub)"><span id="examProg">1</span>/<span id="examTotal">20</span></div>
+        <button class="btn ghost" style="padding:7px 14px;font-size:13px" onclick="finishMock()">交卷</button>
+      </div>
+      <div class="card" id="examQCard"></div>
+      <div class="card" style="padding:12px">
+        <div style="display:flex;gap:8px;flex-wrap:wrap" id="examMap"></div>
+      </div>
+      <div style="display:flex;gap:10px">
+        <button class="btn ghost" style="flex:1" id="prevBtn" onclick="mockNav(-1)">上一题</button>
+        <button class="btn pri" style="flex:1" id="nextBtn" onclick="mockNav(1)">下一题</button>
+      </div>
+    </div>
+    <div id="examResult" style="display:none">
+      <div class="card" style="text-align:center;padding:28px 20px">
+        <div style="font-size:52px;font-weight:800;letter-spacing:-.03em" id="resScore">0</div>
+        <div style="font-size:13px;color:var(--sub);margin-top:4px">满分 40 · 用时 <span id="resTime">00:00</span></div>
+        <div class="bar" style="margin:14px auto 0;max-width:260px"><i id="resBar" style="width:0%"></i></div>
+        <div style="font-size:13px;color:var(--text-soft);margin-top:10px" id="resMsg"></div>
+        <button class="btn pri" style="margin-top:16px" onclick="backExamHome()">返回</button>
+      </div>
+      <div class="sec-title">逐题复盘</div>
+      <div id="resReview"></div>
+    </div>
+  </div>
+
+  <!-- 我的 -->
+  <div class="view" id="view-me" style="display:none">
+    <div class="card" style="margin-top:8px">
+      <div style="display:flex;align-items:center;gap:13px">
+        <div class="logo" style="width:46px;height:46px;border-radius:14px;background:var(--accent-grad);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:19px" id="meAvatar">研</div>
+        <div>
+          <div style="font-weight:800;font-size:16px" id="meName">--</div>
+          <div style="font-size:12px;color:var(--sub)" id="meEmail">--</div>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="cursor:pointer" onclick="openSettings()">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div style="font-size:14px;font-weight:600">备考档案</div>
+        <div style="font-size:13px;color:var(--sub)">考试日期 / 目标院校 / 科目 ▸</div>
+      </div>
+    </div>
+    <div class="card" style="cursor:pointer" onclick="toggleTheme()">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div style="font-size:14px;font-weight:600">深色模式</div>
+        <div style="font-size:13px;color:var(--sub)">切换主题 ▸</div>
+      </div>
+    </div>
+    <button class="btn ghost block" style="margin-top:10px" onclick="logout()">退出登录</button>
+  </div>
+</div>
+
+<!-- 底部 Dock -->
+<div class="bottom-nav" id="dock" style="display:none">
+  <button class="nav-item active" id="nav-home" onclick="route('home')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+    计划
+  </button>
+  <button class="nav-item" id="nav-study" onclick="route('study')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M5.5 6.5h13M5.5 17.5h13"/></svg>
+    刷题
+  </button>
+  <button class="nav-item" id="nav-exam" onclick="route('exam')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 8h8M8 12h5M8 16h7"/></svg>
+    模考
+  </button>
+  <button class="nav-item" id="nav-me" onclick="route('me')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 21c1.5-3.5 4.3-5 7.5-5s6 1.5 7.5 5"/></svg>
+    我的
+  </button>
+</div>
+
+<!-- 设置弹层 -->
+<div class="drawer-mask" id="mask" onclick="closeSettings()"></div>
+<div class="sheet" id="settingsSheet">
+  <div class="handle"></div>
+  <h2>备考档案</h2>
+  <div class="field">
+    <label>考试日期</label>
+    <input id="setExam" type="date">
+  </div>
+  <div class="field">
+    <label>目标院校</label>
+    <input id="setSchool" placeholder="如：浙江大学">
+  </div>
+  <div class="field">
+    <label>报考科目（逗号分隔：ds,co,os,net）</label>
+    <input id="setSubjects" placeholder="ds,co,os,net">
+  </div>
+  <button class="btn pri block" onclick="saveSettings()">保存</button>
+</div>
+
+<div id="toast"></div>
+
+<script src="data/ds_pack.js"></script>
+<script>
+"use strict";
+/* ── 安全存储：localStorage 不可用时降级为内存（sandbox iframe 等环境） ── */
+const store = (()=>{
+  let mem = {}, usable = true;
+  try { localStorage.setItem("__t","1"); localStorage.removeItem("__t"); } catch(e){ usable = false; }
+  return {
+    usable,
+    get(k){ if (usable){ try{ return localStorage.getItem(k); }catch(e){} } return (k in mem) ? mem[k] : null; },
+    set(k,v){ mem[k]=v; if (usable){ try{ localStorage.setItem(k,v); }catch(e){} } },
+    del(k){ delete mem[k]; if (usable){ try{ localStorage.removeItem(k); }catch(e){} } },
+  };
+})();
+const SUBJ_COLORS = {
+  ds:  {name:"数据结构",     c:"oklch(0.62 0.17 265)"},
+  co:  {name:"计算机组成原理", c:"oklch(0.64 0.17 25)"},
+  os:  {name:"操作系统",     c:"oklch(0.63 0.16 150)"},
+  net: {name:"计算机网络",   c:"oklch(0.66 0.16 55)"},
+  "408":{name:"408 统考",    c:"oklch(0.6 0.19 300)"}
+};
+let TOKEN = store.get("ky_token") || "";
+let ME = null;
+let AUTH_MODE = "login";
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function toast(msg){
+  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"), 1700);
+}
+
+/* ── 主题 ── */
+function initTheme(){
+  const t = store.get("ky_theme") || "light";
+  document.documentElement.setAttribute("data-theme", t);
+}
+function toggleTheme(){
+  const cur = document.documentElement.getAttribute("data-theme");
+  const next = cur === "dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", next);
+  store.set("ky_theme", next);
+}
+
+/* ── 路由 ── */
+const TITLES = {home:"研途", study:"刷题", exam:"真题模考", me:"我的"};
+function route(name){
+  if (!ME && name !== "auth") return route("auth");
+  document.querySelectorAll(".view").forEach(v=>v.classList.remove("show"));
+  $("#view-"+name).classList.add("show");
+  document.querySelectorAll(".nav-item").forEach(n=>n.classList.remove("active"));
+  const nav = $("#nav-"+name); if (nav) nav.classList.add("active");
+  $("#topbar").style.display = ME ? "flex" : "none";
+  $("#dock").style.display = ME ? "flex" : "none";
+  $("#pageTitle").textContent = TITLES[name] || "研途";
+  if (name === "home") loadDashboard();
+  if (name === "exam") loadPapers();
+  if (name === "me") renderMe();
+  if (name === "study") loadStudy();
+}
+
+/* ── 认证 ── */
+function switchAuth(){
+  AUTH_MODE = AUTH_MODE === "login" ? "register" : "login";
+  const reg = AUTH_MODE === "register";
+  $("#authBtn").textContent = reg ? "注 册" : "登 录";
+  $("#authSwitch").innerHTML = reg
+    ? "已有账号？<b onclick='switchAuth()'>直接登录</b>"
+    : "还没有账号？<b onclick='switchAuth()'>立即注册</b>";
+  $("#fName").style.display = reg ? "" : "none";
+  $("#fExam").style.display = reg ? "" : "none";
+  $("#fSchool").style.display = reg ? "" : "none";
+  $("#authTip").textContent = reg
+    ? "注册后默认报考 408 全四科，可在「我的 → 备考档案」调整"
+    : "";
+}
+async function doAuth(){
+  const email = $("#inEmail").value.trim(), pass = $("#inPass").value;
+  if (!email || !pass) return toast("请填写邮箱和密码");
+  try{
+    if (AUTH_MODE === "register"){
+      const name = $("#inName").value.trim() || email.split("@")[0];
+      const body = {email, password: pass, name,
+                    exam_date: $("#inExam").value || null,
+                    target_school: $("#inSchool").value || null};
+      await apiFetch("/api/auth/register", {method:"POST", body: JSON.stringify(body)});
+      toast("注册成功，已自动登录");
+    }
+    const d = await apiFetch("/api/auth/login", {method:"POST",
+      body: JSON.stringify({email, password: pass})});
+    TOKEN = d.token; ME = d;
+    store.set("ky_token", TOKEN);
+    route("home");
+  }catch(e){ toast(e.message); }
+}
+function logout(silent){
+  TOKEN = ""; ME = null;
+  store.del("ky_token");
+  if (!silent) toast("已退出");
+  route("auth");
+}
+
+async function quickLogin(){
+  try{
+    const d = await apiFetch("/api/auth/login", {method:"POST",
+      body: JSON.stringify({email:"guest@ky.local", password:"guest123456"})});
+    TOKEN = d.token; ME = d;
+    store.set("ky_token", TOKEN);
+    toast("欢迎体验，账号：guest@ky.local");
+    route("home");
+  }catch(e){ toast(e.message); }
+}
+
+/* ── 主页 ── */
+let _dashRetry = 0;
+async function loadDashboard(){
+  try{
+    const d = await apiFetch("/api/progress/dashboard");
+    renderHero(d);
+    renderSubjects(d.subjects);
+    renderWeek(d.week);
+    $("#streakNum").textContent = d.streak;
+    const ck = $("#ckBtn");
+    if (d.today_checked){
+      ck.classList.add("done-state"); $("#ckLabel").textContent = "今日已打卡";
+    } else {
+      ck.classList.remove("done-state"); $("#ckLabel").textContent = "今日打卡";
+    }
+    _dashRetry = 0;
+    await loadPlan();
+  }catch(e){
+    console.error("loadDashboard failed:", e);
+    if (ME && _dashRetry < 2){
+      _dashRetry++;
+      setTimeout(loadDashboard, 800 * _dashRetry);   // 自动重试
+      return;
+    }
+    showFatal("主页加载失败", e.message || "网络异常", loadDashboard);
+  }
+}
+
+function showFatal(title, msg, retryFn){
+  let banner = $("#fatalBanner");
+  if (!banner){
+    banner = document.createElement("div");
+    banner.id = "fatalBanner";
+    banner.style.cssText = "position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:100;width:min(420px,92vw);background:var(--surface);border:1px solid var(--wrong);border-radius:16px;box-shadow:var(--shadow-lg);padding:16px 18px";
+    document.body.appendChild(banner);
+  }
+  banner.innerHTML = `
+    <div style="display:flex;gap:11px;align-items:flex-start">
+      <div style="font-size:26px;line-height:1">⚠️</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:700;font-size:14px">${esc(title)}</div>
+        <div style="font-size:12.5px;color:var(--sub);margin-top:4px;word-break:break-all">${esc(msg)}</div>
+        <div style="display:flex;gap:8px;margin-top:12px">
+          <button class="btn pri" style="flex:1;padding:8px" onclick="${retryFn?retryFn.name+"()":"location.reload()"}">重试</button>
+          <button class="btn ghost" style="flex:1;padding:8px" onclick="location.reload()">刷新页面</button>
+        </div>
+      </div>
+      <button onclick="document.getElementById('fatalBanner').remove()" style="border:none;background:none;color:var(--sub);cursor:pointer;font-size:16px">✕</button>
+    </div>`;
+}
+
+window.addEventListener("error", ev=>{
+  if (ev.message && !ev.message.includes("favicon")){
+    console.error("global error:", ev.message, ev.filename, ev.lineno);
+  }
+});
+
+function renderHero(d){
+  if (d.days_left === null){
+    $("#daysLeft").innerHTML = '-- <small>天</small>';
+    $("#examMeta").textContent = "未设置考试日期，去「我的 → 备考档案」设置";
+  } else {
+    $("#daysLeft").innerHTML = d.days_left + ' <small>天</small>';
+    $("#examMeta").textContent = d.exam_date ? "距 " + d.exam_date + " 初试" : "距考试";
+  }
+  const tag = $("#schoolTag");
+  if (d.target_school){
+    tag.style.display = ""; tag.textContent = "🎯 " + d.target_school;
+  } else tag.style.display = "none";
+}
+
+function renderSubjects(list){
+  const g = $("#subjGrid");
+  if (!list || !list.length){ g.innerHTML = '<div class="empty" style="grid-column:1/-1">未设置报考科目</div>'; return; }
+  g.innerHTML = list.map(s=>{
+    const c = SUBJ_COLORS[s.subject] || SUBJ_COLORS["408"];
+    const m = s.mastery === null ? null : Math.round(s.mastery);
+    const pct = s.mastery === null ? 0 : Math.min(100, s.mastery);
+    return `<div class="subj-card" onclick="route('study')">
+      <div class="name"><span class="dot" style="background:${c.c}"></span>${esc(c.name)}</div>
+      <div class="mastery">${m === null ? "未开始" : m + "%"}</div>
+      <div class="stat">已做 ${s.done} 题 · 对 ${s.correct} · 毕业 ${s.graduated}</div>
+      <div class="bar"><i style="width:${pct}%;background:${c.c}"></i></div>
+    </div>`;
+  }).join("");
+}
+
+function renderWeek(week){
+  const max = Math.max(1, ...week.map(d=>d.count));
+  $("#weekBars").innerHTML = week.map(d=>{
+    const h = Math.max(4, Math.round(d.count / max * 88));
+    const isToday = d.date === new Date().toISOString().slice(0,10);
+    return `<div class="wb ${isToday?"today":""}">
+      <div class="v">${d.count || ""}</div>
+      <div class="col" style="height:${h}px"></div>
+      <div class="l">${d.label}</div>
+    </div>`;
+  }).join("");
+}
+
+async function loadPlan(){
+  try{
+    const d = await apiFetch("/api/plan/today");
+    const items = d.items || [];
+    const done = items.filter(i=>i.status==="done").length;
+    $("#planProgress").textContent = items.length ? `（${done}/${items.length}）` : "";
+    $("#planList").innerHTML = items.length ? items.map(i=>{
+      const c = SUBJ_COLORS[i.subject] || SUBJ_COLORS["408"];
+      const pct = i.target_count ? Math.min(100, i.done_count / i.target_count * 100) : 0;
+      const label = i.target_type === "paper" ? "真题卷" :
+        i.target_type === "questions" ? "刷题目标" : i.target_id;
+      return `<div class="plan-item ${i.status==="done"?"done":""}" onclick="togglePlan(${i.id},this)">
+        <div class="subj-badge" style="background:${c.c}">${i.subject==="408"?"408":i.subject.toUpperCase()}</div>
+        <div class="info">
+          <div class="t">${esc(c.name)} · ${esc(label)}</div>
+          <div class="d">${i.status==="done"?"已完成":"目标 " + i.target_count + " 题"} ${i.status==="done"?"":(i.done_count ? "· 已做 " + i.done_count : "")}</div>
+          <div class="progress-line"><i style="width:${i.status==="done"?100:pct}%"></i></div>
+        </div>
+        <div class="check">✓</div>
+      </div>`;
+    }).join("") : '<div class="empty">今日暂无计划 · 今天先休息一下吧</div>';
+  }catch(e){ /* 静默 */ }
+}
+
+async function togglePlan(id, el){
+  try{
+    const d = await apiFetch(`/api/plan/today/${id}/done`, {method:"POST"});
+    el.classList.toggle("done", d.status === "done");
+    loadPlan();
+    if (d.status === "done") toast("任务完成，干得漂亮！");
+  }catch(e){ toast(e.message); }
+}
+
+async function doCheckin(){
+  try{
+    const d = await apiFetch("/api/plan/checkin", {method:"POST", body:"{}"});
+    toast(`打卡成功！连续 ${d.streak} 天`);
+    loadDashboard();
+  }catch(e){ toast(e.message); }
+}
+
+/* ── 刷题引擎 ── */
+const REVIEW_INTERVALS = [1,3,7,14,30];
+const ST = {
+  subject: "ds", structure: null, index: null, mode: "path",
+  qmap: {}, kpQ: {},                 // qid->question, kp->[qids]
+  kpEvidence: {}, chapterProgress: {}, review: {},
+  answered: {}, lastPracticed: {},
+  unlockedChapters: new Set(), introShown: new Set(), cardShown: new Set(),
+  delta: 0, deltaCorrect: 0, streak: 0, graduated: 0,
+  curKp: null, curQ: null, pick: null,
+};
+let _syncTimer = null;
+
+async function loadStudy(force){
+  try{
+    if (!ST.structure || force){
+      const [s, i, p] = await Promise.all([
+        apiFetch("/api/bank/ds/structure"),
+        apiFetch("/api/bank/ds/index"),
+        apiFetch("/api/progress/me/ds"),
+      ]);
+      ST.structure = s;
+      ST.index = i.questions || [];
+      ST.qmap = {}; ST.kpQ = {};
+      for (const q of ST.index){ ST.qmap[q.id]=q; (ST.kpQ[q.kp]=ST.kpQ[q.kp]||[]).push(q.id); }
+      ST.kpEvidence = p.kp_evidence || {};
+      ST.chapterProgress = p.chapter_progress || {};
+      ST.review = p.review_state || {};
+      ST.graduated = p.graduated_count || 0;
+      ST.streak = p.streak || 0;
+      for (const [kp,v] of Object.entries(ST.kpEvidence)){
+        if (v && typeof v === "object" && v.level > 0)
+          ST.lastPracticed[kp] = p.updated_at ? p.updated_at.slice(0,10) : "";
+      }
+    }
+    renderStudy();
+  }catch(e){
+    console.error("loadStudy failed:", e);
+    showFatal("刷题页加载失败", e.message || "网络异常", loadStudy);
+  }
+}
+
+function unlockedChapters(){
+  const set = new Set();
+  for (const dep of ST.structure.chapter_deps || []){
+    let ok = true;
+    for (const pre of dep.pre || []){
+      const cp = ST.chapterProgress[pre];
+      if (!cp || !cp.total || (cp.done||0)/cp.total < 0.6){ ok=false; break; }
+    }
+    if (ok) set.add(dep.chapter_id);
+  }
+  return set;
+}
+
+function kpReady(kp){
+  const k = ST.structure.kps.find(x=>x.id===kp);
+  if (!k) return false;
+  for (const d of k.depends_on || []){
+    const lv = (ST.kpEvidence[d]||{}).level || 0;
+    if (lv < 1) return false;
+  }
+  return true;
+}
+
+function dependentsCount(kp){
+  return ST.structure.kps.filter(k=>(k.depends_on||[]).includes(kp)).length;
+}
+
+function pickNextKp(){
+  const uc = unlockedChapters();
+  const cands = ST.structure.kps.filter(k =>
+    uc.has(k.chapter_id) && kpReady(k.id) && (ST.kpQ[k.id]||[]).length > 0);
+  if (!cands.length) return null;
+
+  // ── 考研依赖驱动：双池推题 ──
+  // 新学池：沿依赖拓扑推进——前置刚达标的后继 KP 优先解锁学习（知识体系构建）
+  // 复习池：已接触但未到 Level 3 的薄弱 KP（含到期复习题）
+  const freshPool = cands.filter(k => !ST.kpEvidence[k.id] || !ST.kpEvidence[k.id].level);
+  const weakPool  = cands.filter(k => {
+    const lv = (ST.kpEvidence[k.id]||{}).level || 0;
+    return lv > 0 && lv < 3 && (ST.kpQ[k.id]||[]).length > 0;
+  });
+
+  // 依赖推进信号：某 KP 的前置最近达标（今天或近 2 天）→ 它是"刚解锁的新知识点"
+  const today = new Date().toISOString().slice(0,10);
+  const recentlyMastered = kpId => {
+    const lp = ST.lastPracticed[kpId];
+    if (!lp) return false;
+    const days = (Date.now() - new Date(lp)) / 86400000;
+    return days <= 2 && ((ST.kpEvidence[kpId]||{}).level || 0) >= 1;
+  };
+  const scoreKp = k => {
+    const lv = (ST.kpEvidence[k.id]||{}).level || 0;
+    const deps = k.depends_on || [];
+    let u = (3 - lv) + dependentsCount(k.id) * 0.4;
+    if (deps.length && deps.every(recentlyMastered)) u += 2.5;   // 前置刚完成 → 解锁新知识优先
+    if (deps.length && deps.every(d => ((ST.kpEvidence[d]||{}).level||0) >= 1)) u += 0.5; // 全部前置已掌握
+    const last = ST.lastPracticed[k.id];
+    if (last) u += Math.min(30, (Date.now()-new Date(last))/86400000) / 30;
+    else u += 1.0;   // 从未练习有基础分
+    return u;
+  };
+
+  // 交替策略：3:1 新学优先——每 3 次新学推 1 次薄弱复习（依赖链推进为主，复习穿插）
+  const learnedTotal = Object.values(ST.kpEvidence).filter(v=>v&&v.level>0).length;
+  const doReview = weakPool.length && (learnedTotal % 3 === 2);
+  const pool = doReview ? weakPool : (freshPool.length ? freshPool : cands);
+
+  let best=null, bestU=-1;
+  for (const k of pool){
+    const u = scoreKp(k);
+    if (u > bestU){ best=k; bestU=u; }
+  }
+  return best;
+}
+
+function switchStudyTab(mode){
+  ST.mode = mode;
+  $("#tabPath").classList.toggle("active", mode==="path");
+  $("#tabPush").classList.toggle("active", mode==="push");
+  ST.curKp = null; ST.curQ = null; ST.pick = null;
+  renderStudy();
+}
+
+function renderStudy(){
+  const body = $("#studyBody");
+  $("#stToday").textContent = Object.keys(ST.answered).length;
+  const due = Object.values(ST.review).filter(s=>s.next_at && s.next_at<=new Date().toISOString().slice(0,10)).length;
+  $("#reviewCount").textContent = due;
+
+  if (ST.curQ){
+    renderQuestion(ST.curQ); return;
+  }
+  if (ST.curKp){
+    if (!ST.cardShown.has(ST.curKp.id)){
+      ST.cardShown.add(ST.curKp.id);
+      renderKpCard(ST.curKp); return;
+    }
+  }
+  if (ST.mode === "path"){
+    renderPathView(); return;
+  }
+  // ── 智能推题模式 ──
+  const dueIds = Object.keys(ST.review).filter(qid=>
+    ST.review[qid].next_at && ST.review[qid].next_at<=new Date().toISOString().slice(0,10));
+  if (dueIds.length){
+    loadQuestions([dueIds[0]]).then(qs=>{
+      if (qs.length){ ST.curQ=qs[0]; ST.pick={reason:"review"}; renderQuestion(qs[0]); }
+    });
+    return;
+  }
+  const kp = pickNextKp();
+  if (!kp){
+    body.innerHTML = `<div class="empty"><div class="big">🎉</div>
+      当前章节的题目都完成啦<br>
+      <span style="font-size:12px">完成前置章节 60% 解锁后续内容，或等待复习题到期</span></div>`;
+    return;
+  }
+  const k = ST.structure.kps.find(x=>x.id===kp.id);
+  const chapter = ST.structure.chapters[kp.chapter_id];
+  if (chapter && !ST.introShown.has(kp.chapter_id)){
+    ST.introShown.add(kp.chapter_id);
+    renderIntro(chapter, kp);
+    return;
+  }
+  if (!ST.cardShown.has(kp.id)){
+    ST.cardShown.add(kp.id);
+    renderKpCard(kp); return;
+  }
+  startKp(kp);
+}
+
+/* ── 学习路径视图：KP 依赖链（考研知识体系构建） ── */
+const pathExpand = {};
+function kpState(kp){
+  // locked / learnable / learning / mastered
+  const uc = unlockedChapters();
+  if (!uc.has(kp.chapter_id)) return "locked";
+  const deps = kp.depends_on || [];
+  if (deps.some(d => (((ST.kpEvidence[d]||{}).level||0) < 1))) return "locked";
+  const lv = (ST.kpEvidence[kp.id]||{}).level || 0;
+  if (lv >= 3) return "mastered";
+  if (lv > 0) return "learning";
+  return "learnable";
+}
+const STATE_META = {
+  locked:   {label:"未解锁", bg:"var(--surface-3)", fg:"var(--sub)", dot:"var(--border-strong)", icon:"🔒"},
+  learnable:{label:"可学习", bg:"color-mix(in oklch,var(--accent) 13%,transparent)", fg:"var(--accent)", dot:"var(--accent)", icon:"▶"},
+  learning: {label:"进行中", bg:"var(--warn-bg, var(--surface-3))", fg:"oklch(0.6 0.13 68)", dot:"oklch(0.66 0.14 68)", icon:"◐"},
+  mastered: {label:"已掌握", bg:"var(--correct-bg)", fg:"var(--correct)", dot:"var(--correct)", icon:"✓"},
+};
+function renderPathView(){
+  const uc = unlockedChapters();
+  const kpsByCh = {};
+  for (const k of ST.structure.kps){
+    (kpsByCh[k.chapter_id] = kpsByCh[k.chapter_id] || []).push(k);
+  }
+  // 每章按 intro.kp_flow 排序
+  for (const [ch, list] of Object.entries(kpsByCh)){
+    const flow = (ST.structure.chapters[ch]?.intro?.kp_flow) || [];
+    list.sort((a,b)=> (flow.indexOf(a.id)+1||99) - (flow.indexOf(b.id)+1||99));
+  }
+  // 当前学习章 = 第一个有可学/进行中 KP 的未完成章
+  const firstActive = (ST.structure.chapter_deps||[]).find(cd => {
+    const list = kpsByCh[cd.chapter_id] || [];
+    return list.some(k => ["learnable","learning"].includes(kpState(k)));
+  });
+  const openId = pathExpand._cur || (firstActive ? firstActive.chapter_id : "ch1");
+  pathExpand._cur = openId;
+
+  const depNames = {};
+  for (const k of ST.structure.kps) depNames[k.id] = k.name;
+
+  const html = (ST.structure.chapter_deps||[]).map(cd => {
+    const ch = ST.structure.chapters[cd.chapter_id];
+    const list = kpsByCh[cd.chapter_id] || [];
+    if (!list.length) return "";
+    const states = list.map(kpState);
+    const done = states.filter(s=>s==="mastered").length;
+    const open = pathExpand[cd.chapter_id] = (cd.chapter_id === openId);
+    const locked = !uc.has(cd.chapter_id);
+    const rows = open ? list.map(k => {
+      const st = kpState(k);
+      const m = STATE_META[st];
+      const deps = (k.depends_on||[]).filter(d=>depNames[d]);
+      const depLine = deps.length ? `<div class="dep-tag">前置：${deps.map(d=>{
+        const ok = ((ST.kpEvidence[d]||{}).level||0)>=1;
+        return `<b style="color:${ok?"var(--correct)":"var(--wrong)"}">${esc(depNames[d])}${ok?"✓":"✗"}</b>`;
+      }).join(" · ")}</div>` : "";
+      return `
+        ${depLine}
+        <div class="kp-path ${st} ${st==="current"?"current":""}" onclick="pathOpenKp('${k.id}')">
+          <div class="kp-dot" style="background:${m.dot}">${m.icon}</div>
+          <div class="kp-info">
+            <div class="a">${esc(k.name)}</div>
+            <div class="b">${k.question_count} 题 · ${(k.depends_on||[]).filter(d=>depNames[d]).length?((k.depends_on||[]).filter(d=>depNames[d]).length+" 个前置"):"无前置"}</div>
+          </div>
+          <div class="kp-state" style="background:${m.bg};color:${m.fg}">${m.label}</div>
+        </div>`;
+    }).join("") : `<div class="dep-tag" style="padding:10px 0 4px">${locked?"完成前置章节 60% 后解锁":(list.length+" 个知识点 · 已掌握 "+done+" 个")}</div>`;
+    return `
+      <div class="ch-path">
+        <div class="ch-path-head" onclick="pathExpand['${cd.chapter_id}']=!pathExpand['${cd.chapter_id}'];renderPathView()">
+          <div class="ch-num" style="${locked?"background:var(--surface-3);color:var(--sub)":""}">${cd.chapter_id.replace("ch","")}</div>
+          <div class="ch-t">
+            <div class="a">${esc(ch?.title||cd.chapter_id)}</div>
+            <div class="b">${locked?"🔒 未解锁":"已掌握 "+done+"/"+list.length}</div>
+          </div>
+          <div class="ch-s">${open?"收起":"展开"} ${locked?"":""}</div>
+        </div>
+        ${open?`<div class="ch-path-body">${rows}</div>`:""}
+      </div>`;
+  }).join("");
+  $("#studyBody").innerHTML = html || '<div class="empty">暂无知识点数据</div>';
+}
+
+function pathOpenKp(kpId){
+  const k = ST.structure.kps.find(x=>x.id===kpId);
+  if (!k) return;
+  const st = kpState(k);
+  if (st === "locked"){
+    const deps = (k.depends_on||[]).filter(d=>{
+      const m = ST.structure.kps.find(x=>x.id===d);
+      return m && ((ST.kpEvidence[d]||{}).level||0)<1;
+    });
+    toast("先掌握前置知识点：" + (deps.map(d=>ST.structure.kps.find(x=>x.id===d)?.name||d).join("、")));
+    return;
+  }
+  ST.curKp = k;
+  if (!ST.cardShown.has(kpId)){
+    ST.cardShown.add(kpId);
+    renderKpCard(k); return;
+  }
+  startKp(k);
+}
+
+function renderIntro(chapter, kp){
+  const i = chapter.intro || {};
+  $("#studyBody").innerHTML = `
+    <div class="intro-layer">
+      <h3>${esc(chapter.title)}</h3>
+      <p><b style="color:var(--accent)">为什么学：</b>${esc(i.problem||"")}</p>
+      <p><b style="color:var(--accent)">核心思想：</b>${esc(i.core_idea||"")}</p>
+      <p><b style="color:var(--accent)">结构：</b>${esc(i.structure||"")}</p>
+      <p><b style="color:var(--accent)">学完能：</b>${esc(i.outcomes||"")}</p>
+      <button class="btn pri block" style="margin-top:6px" onclick="ST.curKp=ST.structure.kps.find(x=>x.id==='${kp.id}');renderStudy()">开始本章学习</button>
+    </div>`;
+}
+
+function renderKpCard(kp){
+  const c = kp.card || {};
+  const dist = (c.distinction||[]).map(d=>`<div class="kl-block dist"><b>辨析：</b>${esc(d)}</div>`).join("");
+  const rc = c.readiness_check || {};
+  // 依赖标注：前置状态 + 学完解锁的后继
+  const depNames = {};
+  ST.structure.kps.forEach(k=>depNames[k.id]=k.name);
+  const pres = (kp.depends_on||[]).filter(d=>depNames[d]);
+  const unlocks = ST.structure.kps.filter(k=>(k.depends_on||[]).includes(kp.id));
+  const depHtml = (pres.length || unlocks.length) ? `
+    <div class="kl-deps">
+      ${pres.map(d=>{
+        const ok = ((ST.kpEvidence[d]||{}).level||0)>=1;
+        return `<span class="dt ${ok?"ok":"no"}">前置 ${esc(depNames[d])} ${ok?"✓":"✗"}</span>`;
+      }).join("")}
+      ${unlocks.map(k=>`<span class="dt unlocks">学完解锁 ${esc(k.name)}</span>`).join("")}
+    </div>` : "";
+  $("#studyBody").innerHTML = `
+    <div class="kp-layer">
+      <div class="kl-title">${esc(kp.name)}</div>
+      ${depHtml}
+      ${c.hook?`<div class="kl-block"><b>为什么学：</b>${esc(c.hook)}</div>`:""}
+      ${c.core?`<div class="kl-block"><b>核心：</b>${esc(c.core)}</div>`:""}
+      ${dist}
+      ${c.anchor?`<div class="kl-block anchor"><b>记忆锚点：</b>${esc(c.anchor)}</div>`:""}
+      ${rc.question?`<div class="kl-block" style="border-left-color:var(--correct)"><b>自检：</b>${esc(rc.question)}<br><span style="color:var(--sub)">答案：${esc(rc.answer||"")}</span></div>`:""}
+      <button class="btn pri block" onclick="startKp(ST.structure.kps.find(x=>x.id==='${kp.id}'))">开始练习</button>
+      <button class="btn ghost block" style="margin-top:8px" onclick="startKp(ST.structure.kps.find(x=>x.id==='${kp.id}'), true)">跳过卡片直接刷题</button>
+      <button class="btn ghost block" style="margin-top:8px" onclick="backToPath()">返回学习路径</button>
+    </div>`;
+}
+
+function backToPath(){
+  ST.curKp = null; ST.curQ = null; ST.pick = null;
+  ST.mode = "path";
+  switchStudyTab("path");
+}
+
+function startKp(kp, skip){
+  ST.curKp = kp;
+  if (!skip) ST.cardShown.add(kp.id);
+  const done = new Set(Object.keys(ST.answered).filter(qid=>ST.qmap[qid] && ST.qmap[qid].kp===kp.id));
+  const pool = (ST.kpQ[kp.id]||[]).filter(qid=>!done.has(qid));
+  if (!pool.length){ ST.curKp=null; renderStudy(); return; }
+  const qid = pool[Math.floor(Math.random()*pool.length)];
+  loadQuestions([qid]).then(qs=>{
+    if (qs.length){ ST.curQ=qs[0]; renderQuestion(qs[0]); }
+  });
+}
+
+async function loadQuestions(ids){
+  const missing = ids.filter(id=>!ST.qmap[id] || !ST.qmap[id].stem);
+  if (!missing.length) return ids.map(id=>ST.qmap[id]);
+  const d = await apiFetch("/api/questions/ds/byids", {method:"POST",
+    body: JSON.stringify({ids: missing})});
+  for (const q of d.questions||[]) ST.qmap[q.id]=q;
+  return ids.map(id=>ST.qmap[id]).filter(Boolean);
+}
+
+function renderQuestion(q){
+  const meta = ST.qmap[q.id] || {};
+  const typeName = (ST.structure.type_registry||{})[q.type] || q.type;
+  const diff = "★".repeat(Math.min(5, q.difficulty||0));
+  const isReview = ST.pick && ST.pick.reason==="review";
+  $("#studyBody").innerHTML = `
+    <div class="study-top">
+      <div class="kp-chip">
+        <div class="t">${esc(meta.chapter||"")} · ${esc(meta.kp||"")}</div>
+        <div class="d">${isReview?"复习模式":""}</div>
+      </div>
+      <div style="flex-shrink:0;text-align:right">
+        <div style="font-size:12px;color:var(--warn)">${diff}</div>
+      </div>
+    </div>
+    <div class="quiz-card" id="quizCard">
+      <div class="q-meta">
+        <span class="badge accent">${esc(typeName)}</span>
+        ${isReview?'<span class="badge" style="color:var(--accent)">间隔复习</span>':""}
+        ${q.source && q.source!=="generated"?`<span class="badge">${esc(q.source)}</span>`:""}
+      </div>
+      <div class="stem" id="stemArea">${renderStem(q)}</div>
+      <div id="optArea">${q.type==="fill" ? renderFill(q) : renderOptions(q)}</div>
+      <div id="judgeArea"></div>
+    </div>`;
+  window._curQuestion = q;
+}
+
+function renderStem(q){
+  if (q.type !== "fill") return esc(q.stem);
+  return esc(q.stem).replace(/____+/g, `<input class="fill-blank" id="fillIn" placeholder="填入答案">`);
+}
+
+function renderOptions(q){
+  return (q.options||[]).map(o=>`
+    <div class="opt" onclick="selectOpt(this, '${o.key}')">
+      <span class="k">${o.key}</span><span>${esc(o.text)}</span>
+    </div>`).join("") +
+    `<button class="btn pri block" style="margin-top:6px" id="submitBtn" onclick="submitAnswer()">提交答案</button>`;
+}
+
+function renderFill(q){
+  return `<button class="btn pri block" id="submitBtn" onclick="submitAnswer()">提交答案</button>`;
+}
+
+let _selKey = null;
+function selectOpt(el, key){
+  document.querySelectorAll("#optArea .opt").forEach(o=>o.classList.remove("sel"));
+  el.classList.add("sel"); _selKey = key;
+}
+function _fillVal(){
+  const inp = document.querySelector("#fillIn");
+  return inp ? inp.value.trim() : "";
+}
+
+async function submitAnswer(){
+  const q = window._curQuestion;
+  if (!q) return;
+  const btn = $("#submitBtn");
+  if (btn) btn.disabled = true;
+  const userAns = q.type==="fill" ? _fillVal() : _selKey;
+  if (!userAns){
+    toast("请先作答"); if (btn) btn.disabled=false; return;
+  }
+  const correct = normalize(userAns) === normalize(q.answer);
+  afterJudge(q, correct);
+}
+
+function normalize(s){
+  return String(s||"").trim().toUpperCase().replace(/\s+/g,"");
+}
+
+function afterJudge(q, correct){
+  // 1) 掌握度
+  ST.kpEvidence[q.kp] = updateKpLevelJS(ST.kpEvidence[q.kp], q.type, correct);
+  ST.lastPracticed[q.kp] = new Date().toISOString().slice(0,10);
+  // 2) 章节进度
+  const cp = ST.chapterProgress[q.chapter_id] || {done:0, correct:0, total:0, wrong:0};
+  cp.done = (cp.done||0)+1;
+  cp.total = Math.max(cp.total||0, (ST.kpQ[q.kp]||[]).length + (ST.chapterProgress[q.chapter_id]?.total||0));
+  if (correct) cp.correct=(cp.correct||0)+1; else cp.wrong=(cp.wrong||0)+1;
+  ST.chapterProgress[q.chapter_id]=cp;
+  // 3) 间隔复习
+  const isReview = ST.pick && ST.pick.reason==="review";
+  const r = advanceReviewJS(ST.review, q.id, correct);
+  ST.review = r.state;
+  if (r.graduated) ST.graduated++;
+  // 4) 会话统计
+  ST.answered[q.id] = {correct, at:Date.now()};
+  ST.delta++; if (correct) ST.deltaCorrect++;
+  // 5) 连续天数（简化：本地按日期）
+  scheduleSync();
+  renderJudge(q, correct, isReview);
+}
+
+function updateKpLevelJS(cur, qtype, correct){
+  const c = Object.assign({level:0, recognized:false, recalled:false}, cur||{});
+  if (qtype==="single"||qtype==="multi"){ if (correct) c.recognized=true; }
+  else if (qtype==="fill"||qtype==="term_definition"){ if (correct) c.recalled=true; }
+  if (c.recognized && c.recalled) c.level=3;
+  else if (c.recognized) c.level=Math.max(c.level,1);
+  else if (c.recalled) c.level=Math.max(c.level,2);
+  return c;
+}
+
+function advanceReviewJS(state, qid, correct){
+  const st = Object.assign({}, state);
+  const cur = Object.assign({level:0,next_at:null}, st[qid]||{});
+  let graduated=false;
+  if (correct){
+    cur.level++;
+    if (cur.level >= REVIEW_INTERVALS.length){ delete st[qid]; graduated=true; return {state:st, graduated:true}; }
+    cur.next_at = addDays(REVIEW_INTERVALS[cur.level]);
+  } else {
+    cur.level=0; cur.next_at = addDays(REVIEW_INTERVALS[0]);
+  }
+  st[qid]=cur;
+  return {state:st, graduated};
+}
+function addDays(n){ return new Date(Date.now()+n*86400000).toISOString().slice(0,10); }
+
+function renderJudge(q, correct, isReview){
+  const ex = q.explanation || {};
+  const okColor = correct ? "var(--correct)" : "var(--wrong)";
+  const okBg = correct ? "var(--correct-bg)" : "var(--wrong-bg)";
+  $("#optArea").innerHTML = "";
+  $("#stemArea").innerHTML = esc(q.stem);
+  const wrongs = (ex.wrongs||[]).map(w=>`<div>· ${esc(w)}</div>`).join("");
+  const steps = (ex.steps||[]).map((s,i)=>`<div>· ${i+1}. ${esc(s)}</div>`).join("");
+  $("#judgeArea").innerHTML = `
+    <div class="expl" style="margin-top:12px">
+      <div class="head">
+        <span class="mark" style="background:${okColor}">${correct?"✓":"✕"}</span>
+        <span>${correct?"回答正确":"回答错误"}</span>
+        <span style="flex:1"></span>
+        <span style="font-size:12px;color:var(--sub)">${isReview?"复习"+(correct?"升级":"重置"):"新题"}</span>
+      </div>
+      <div class="ok-block"><b>正确答案：${esc(q.answer)}</b><br>${esc(ex.ok||"")}</div>
+      ${wrongs?`<div class="wrong-block"><b>逐项分析：</b><br>${wrongs}</div>`:""}
+      ${steps?`<div class="sec"><b>解题步骤：</b><br>${steps}</div>`:""}
+      ${ex.tip?`<div class="sec" style="color:var(--accent)"><b>记忆技巧：</b>${esc(ex.tip)}</div>`:""}
+      ${ex.analogy?`<div class="sec" style="color:var(--text-soft)"><b>类比：</b>${esc(ex.analogy)}</div>`:""}
+      ${ex.feedback&&!correct?`<div class="sec" style="color:var(--wrong)"><b>鼓励：</b>${esc(ex.feedback)}</div>`:""}
+      <button class="btn pri block" style="margin-top:8px" onclick="nextQuestion()">下一题</button>
+    </div>`;
+}
+
+function nextQuestion(){
+  ST.curQ = null; ST.pick = null; _selKey = null;
+  renderStudy();
+}
+
+function showReview(){
+  const due = Object.keys(ST.review).filter(qid=>
+    ST.review[qid].next_at && ST.review[qid].next_at<=new Date().toISOString().slice(0,10));
+  if (!due.length){ toast("暂无到期复习题"); return; }
+  loadQuestions(due).then(qs=>{
+    ST.pick={reason:"review"};
+    ST.curQ = qs[Math.floor(Math.random()*qs.length)];
+    renderQuestion(ST.curQ);
+  });
+}
+
+function scheduleSync(){
+  clearTimeout(_syncTimer);
+  _syncTimer = setTimeout(()=>syncProgress(), 8000);
+}
+async function syncProgress(){
+  try{
+    await apiFetch("/api/progress/sync", {method:"POST", body: JSON.stringify({
+      subject: ST.subject,
+      chapter_progress: ST.chapterProgress,
+      kp_evidence: ST.kpEvidence,
+      review_state: ST.review,
+      streak: ST.streak,
+      graduated_count: ST.graduated,
+      delta_count: ST.delta,
+      delta_correct: ST.deltaCorrect,
+    })});
+    ST.delta=0; ST.deltaCorrect=0;
+  }catch(e){ /* 静默重试 */ }
+}
+window.addEventListener("beforeunload", syncProgress);
+
+/* ── 模考 ── */
+async function loadPapers(){
+  try{
+    const d = await apiFetch("/api/plan/papers");
+    $("#papersList").innerHTML = (d.papers||[]).map(p=>`
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 2px;border-bottom:1px solid var(--border)">
+        <div>
+          <div style="font-weight:700;font-size:14px">${esc(p.title)}</div>
+          <div style="font-size:12px;color:var(--sub);margin-top:2px">${p.total_points} 分 · 四科合卷 · 计时模考</div>
+        </div>
+        <button class="btn ghost" onclick="toast('真题卷待真题数据导入后开放，当前可练单科练习卷')">未开放</button>
+      </div>`).join("") || '<div class="empty">暂无卷面</div>';
+  }catch(e){}
+}
+
+const MOCK = {qs:[], idx:0, answers:{}, t0:0, timer:null};
+async function startMock(){
+  try{
+    const d = await apiFetch("/api/bank/ds/index");
+    const singles = (d.questions||[]).filter(q=>q.type==="single");
+    const pick = singles.sort(()=>Math.random()-0.5).slice(0,20);
+    if (pick.length < 5){ toast("题库题目不足，先导入更多题"); return; }
+    const full = await apiFetch("/api/questions/ds/byids", {method:"POST",
+      body: JSON.stringify({ids: pick.map(q=>q.id)})});
+    MOCK.qs = full.questions || [];
+    MOCK.idx = 0; MOCK.answers = {}; MOCK.t0 = Date.now();
+    $("#examHome").style.display="none";
+    $("#examResult").style.display="none";
+    $("#examRun").style.display="";
+    $("#examTotal").textContent = MOCK.qs.length;
+    renderMockMap();
+    renderMockQ();
+    MOCK.timer = setInterval(()=>{
+      const s = Math.floor((Date.now()-MOCK.t0)/1000);
+      $("#examTimer").textContent = String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+    }, 1000);
+  }catch(e){ toast(e.message); }
+}
+
+function renderMockQ(){
+  const q = MOCK.qs[MOCK.idx];
+  $("#examProg").textContent = MOCK.idx+1;
+  const meta = q.chapter||"";
+  $("#examQCard").innerHTML = `
+    <div class="q-meta">
+      <span class="badge accent">单选 · 2 分</span>
+      <span class="badge">${esc(meta)}</span>
+    </div>
+    <div class="stem">${esc(q.stem)}</div>
+    <div id="mockOpts">${(q.options||[]).map(o=>`
+      <div class="opt ${MOCK.answers[q.id]===o.key?"sel":""}" onclick="mockSelect('${q.id}','${o.key}',this)">
+        <span class="k">${o.key}</span><span>${esc(o.text)}</span>
+      </div>`).join("")}</div>`;
+  $("#prevBtn").style.display = MOCK.idx===0 ? "none" : "";
+  $("#nextBtn").textContent = MOCK.idx===MOCK.qs.length-1 ? "最后一题" : "下一题";
+}
+
+function mockSelect(qid, key, el){
+  MOCK.answers[qid]=key;
+  document.querySelectorAll("#mockOpts .opt").forEach(o=>o.classList.remove("sel"));
+  if (el) el.classList.add("sel");
+  renderMockMap();
+}
+
+function renderMockMap(){
+  $("#examMap").innerHTML = MOCK.qs.map((q,i)=>`
+    <button style="width:34px;height:34px;border-radius:10px;border:1px solid var(--border);
+      font-size:12.5px;font-weight:600;cursor:pointer;font-family:var(--font);
+      background:${MOCK.answers[q.id]?"color-mix(in oklch,var(--accent) 22%,var(--surface))":"var(--surface-2)"};
+      color:${MOCK.answers[q.id]?"var(--accent)":"var(--sub)"};
+      ${i===MOCK.idx?"box-shadow:0 0 0 2px var(--accent)":""}"
+      onclick="MOCK.idx=${i};renderMockQ()">${i+1}</button>`).join("");
+}
+
+function mockNav(d){
+  const n = MOCK.idx + d;
+  if (n < 0 || n >= MOCK.qs.length){
+    if (d > 0 && n >= MOCK.qs.length){
+      const un = MOCK.qs.filter(q=>!MOCK.answers[q.id]).length;
+      if (un && !confirm(`还有 ${un} 题未作答，确定交卷？`)) return;
+      finishMock();
+    }
+    return;
+  }
+  MOCK.idx = n; renderMockQ();
+}
+
+async function finishMock(){
+  clearInterval(MOCK.timer);
+  const secs = Math.floor((Date.now()-MOCK.t0)/1000);
+  const mm = String(Math.floor(secs/60)).padStart(2,"0")+":"+String(secs%60).padStart(2,"0");
+  let correct=0;
+  const review=[];
+  for (const q of MOCK.qs){
+    const ok = normalize(MOCK.answers[q.id]||"") === normalize(q.answer);
+    if (ok) correct++;
+    review.push({q, ok, mine: MOCK.answers[q.id]||""});
+  }
+  const score = correct*2;
+  $("#examRun").style.display="none";
+  $("#examResult").style.display="";
+  $("#resScore").textContent = score;
+  $("#resTime").textContent = mm;
+  $("#resBar").style.width = (score/40*100)+"%";
+  const acc = Math.round(correct/MOCK.qs.length*100);
+  $("#resMsg").textContent = acc>=80 ? "状态在线，继续保持！" : acc>=60 ? "基础不错，错题记得复盘。" : "稳住，把错题对应的 KP 重新过一遍。";
+  $("#resReview").innerHTML = review.map(r=>`
+    <div class="card" style="padding:13px 15px">
+      <div style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:13.5px;margin-bottom:6px">
+        <span style="width:22px;height:22px;border-radius:7px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;background:${r.ok?"var(--correct)":"var(--wrong)"}">${r.ok?"✓":"✕"}</span>
+        <span style="flex:1">第 ${review.indexOf(r)+1} 题</span>
+        <span style="font-size:12px;color:var(--sub)">你的答案 ${esc(r.mine||"未答")} · 正确 ${esc(r.q.answer)}</span>
+      </div>
+      <div style="font-size:12.5px;line-height:1.7;color:var(--text-soft)">${esc(r.q.explanation?.ok||"")}</div>
+      ${r.q.explanation?.tip?`<div style="font-size:12px;color:var(--accent);margin-top:4px">💡 ${esc(r.q.explanation.tip)}</div>`:""}
+    </div>`).join("");
+  try{
+    await apiFetch("/api/plan/papers/408-2021/session", {method:"POST", body: JSON.stringify({
+      started_at: new Date(MOCK.t0).toISOString(), score,
+      answers: MOCK.answers, review: {correct, total: MOCK.qs.length, secs},
+    })});
+  }catch(e){ /* session 保存失败不阻断结果展示 */ }
+}
+
+function backExamHome(){
+  $("#examResult").style.display="none";
+  $("#examHome").style.display="";
+  loadPapers();
+}
+
+/* ── 我的 ── */
+function renderMe(){
+  if (!ME) return;
+  $("#meName").textContent = ME.name;
+  $("#meEmail").textContent = ME.email;
+  $("#meAvatar").textContent = (ME.name||"研")[0];
+}
+async function openSettings(){
+  try{
+    const d = await apiFetch("/api/me");
+    const u = d.me || {};
+    $("#setExam").value = u.exam_date || "";
+    $("#setSchool").value = u.target_school || "";
+    $("#setSubjects").value = u.subject_codes || "ds,co,os,net";
+    $("#mask").classList.add("show");
+    $("#settingsSheet").classList.add("show");
+  }catch(e){ toast(e.message); }
+}
+function closeSettings(){
+  $("#mask").classList.remove("show");
+  $("#settingsSheet").classList.remove("show");
+}
+async function saveSettings(){
+  try{
+    const body = {
+      exam_date: $("#setExam").value || null,
+      target_school: $("#setSchool").value.trim() || null,
+      subject_codes: $("#setSubjects").value.trim() || "ds,co,os,net",
+    };
+    await apiFetch("/api/me/settings", {method:"POST", body: JSON.stringify(body)});
+    closeSettings(); toast("已保存");
+    loadDashboard();
+  }catch(e){ toast(e.message); }
+}
+
+/* ── 演示模式：API 不可达（如 GitHub Pages 静态托管）时自动降级 ── */
+let DEMO = false;
+const demoStore = {
+  progress: {},   // {subject: {chapter_progress,kp_evidence,review_state,streak,graduated_count}}
+  daily: {},      // {date: {count, correct}}
+  checkins: [],   // ["YYYY-MM-DD"]
+  plan: {},       // {date: [{id,subject,target_count,done_count,status}]}
+  papers: [],     // sessions
+};
+(function loadDemoStore(){
+  try { const s = store.get("demo_state"); if (s) Object.assign(demoStore, JSON.parse(s)); } catch(e){}
+})();
+function saveDemoStore(){
+  try { store.set("demo_state", JSON.stringify(demoStore)); } catch(e){}
+}
+function demoToday(){ return new Date().toISOString().slice(0,10); }
+function demoStructure(){
+  const p = window.PACK_DATA;
+  const cfg = p.__subject_config || {};
+  const kps = [];
+  const chapters = {};
+  const qmap = {};
+  const typeCounts = {};
+  let total = 0;
+  for (const ch of p.chapters){
+    chapters[ch.id] = {title: ch.title, intro: ch.intro || {}};
+    for (const kp of ch.kps){
+      const tc = {};
+      for (const q of kp.questions || []){
+        qmap[q.id] = Object.assign({}, q, {subject: p.subject, chapter_id: ch.id, kp: kp.id});
+        tc[q.type] = (tc[q.type]||0)+1;
+        total++;
+      }
+      kps.push({
+        id: kp.id, name: kp.name, chapter_id: ch.id,
+        depends_on: kp.depends_on || [], card: kp.card || {},
+        seeds: [], gen_capacity: 0, gen_used: 0,
+        question_count: (kp.questions||[]).length, type_counts: tc,
+      });
+    }
+  }
+  return {p, cfg, kps, chapters, qmap, total};
+}
+let _demoCache = null;
+function demoCache(){
+  if (!_demoCache) _demoCache = demoStructure();
+  return _demoCache;
+}
+function demoMe(){
+  const s = store.get("demo_me");
+  if (s){ try{ return JSON.parse(s); }catch(e){} }
+  return {email:"demo@ky.local", name:"体验考生", role:"student",
+          exam_date:"2026-12-19", target_school:"浙江大学", subject_codes:"ds"};
+}
+function demoEnsureToday(){
+  const t = demoToday();
+  if (!demoStore.plan[t]){
+    const items = [
+      {id:1, subject:"ds", target_count:15, done_count:0, status:"todo"},
+      {id:2, subject:"ds", target_type:"kp", target_count:2, done_count:0, status:"todo"},
+    ];
+    demoStore.plan[t] = items;
+    saveDemoStore();
+  }
+  return demoStore.plan[t];
+}
+function demoSubjProgress(){
+  const ds = demoStore.progress.ds || {};
+  return {
+    email:"demo@ky.local", subject:"ds",
+    chapter_progress: ds.chapter_progress || {},
+    kp_evidence: ds.kp_evidence || {},
+    review_state: ds.review_state || {},
+    streak: ds.streak || 0, graduated_count: ds.graduated_count || 0,
+    last_active: ds.last_active || null, updated_at: ds.updated_at || null,
+  };
+}
+async function demoApi(path, opts){
+  const method = (opts && opts.method) || "GET";
+  const body = (opts && opts.body) ? JSON.parse(opts.body) : {};
+  let m;
+  await new Promise(r=>setTimeout(r, 30));   // 模拟网络延迟，保证时序一致
+
+  if (path === "/api/auth/login" || path === "/api/auth/register"){
+    const me = demoMe();
+    return {token:"demo-token", role:me.role, name:me.name, email:me.email,
+            subject_codes:me.subject_codes, exam_date:me.exam_date, target_school:me.target_school};
+  }
+  if (path === "/api/me"){
+    return {me: demoMe()};
+  }
+  if (path === "/api/me/settings"){
+    const me = demoMe();
+    for (const k of ["exam_date","target_school","subject_codes"]){
+      if (body[k] !== undefined) me[k] = body[k];
+    }
+    store.set("demo_me", JSON.stringify(me));
+    return {ok:true};
+  }
+  if (path === "/api/subjects"){
+    return {subjects:[
+      {code:"ds",name:"数据结构",suggest_order:1,parallel_hints:""},
+      {code:"co",name:"计算机组成原理",suggest_order:2,parallel_hints:"存储系统∥操作系统·内存管理"},
+      {code:"os",name:"操作系统",suggest_order:3,parallel_hints:"内存管理∥组成原理·存储系统"},
+      {code:"net",name:"计算机网络",suggest_order:4,parallel_hints:"相对独立，可插缝学习"},
+    ]};
+  }
+  if (path === "/api/bank/ds/structure"){
+    const d = demoCache();
+    return {
+      subject:"ds", name:d.p.name, subtitle:d.p.subtitle, pack_version:d.p.pack_version,
+      type_registry: d.p.type_registry || {},
+      chapters: d.chapters, kps: d.kps, total_questions: d.total,
+      chapter_deps: d.cfg.chapter_deps || [],
+      confusable_groups: d.cfg.confusable_groups || [],
+      type_weights: d.cfg.type_weights || {},
+      cross_subject_links: d.cfg.cross_subject_links || [],
+    };
+  }
+  if (path === "/api/bank/ds/index"){
+    const d = demoCache();
+    const questions = [];
+    for (const [id,q] of Object.entries(d.qmap)){
+      questions.push({id, chapter_id:q.chapter_id, kp:q.kp, type:q.type,
+        difficulty:q.difficulty, source:q.source||"generated", seed:q.seed||null,
+        variant_of:q.variant_of||null, subtype:null});
+    }
+    return {subject:"ds", count:questions.length, questions};
+  }
+  if (path === "/api/questions/ds/byids"){
+    const d = demoCache();
+    const ids = body.ids || [];
+    const qs = ids.map(id=>d.qmap[id]).filter(Boolean);
+    return {subject:"ds", count:qs.length, questions:qs};
+  }
+  if (path === "/api/questions/ds/counts"){
+    return {subject:"ds", kp_counts:{}};
+  }
+  if ((m = path.match(/^\/api\/questions\/ds\/(.+)$/))){
+    const d = demoCache();
+    const kp = m[1];
+    const qs = Object.values(d.qmap).filter(q=>q.kp===kp);
+    return {subject:"ds", kp, count:qs.length, questions:qs};
+  }
+  if (path === "/api/progress/me/ds"){
+    return demoSubjProgress();
+  }
+  if (path === "/api/progress/sync"){
+    const ds = Object.assign({}, demoStore.progress.ds || {});
+    if (body.chapter_progress) ds.chapter_progress = body.chapter_progress;
+    if (body.kp_evidence) ds.kp_evidence = body.kp_evidence;
+    if (body.review_state) ds.review_state = body.review_state;
+    if (body.streak !== undefined) ds.streak = body.streak;
+    if (body.graduated_count !== undefined) ds.graduated_count = body.graduated_count;
+    ds.updated_at = demoToday();
+    demoStore.progress.ds = ds;
+    const t = demoToday();
+    const cur = demoStore.daily[t] || {count:0, correct:0};
+    cur.count += body.delta_count || 0;
+    cur.correct += body.delta_correct || 0;
+    demoStore.daily[t] = cur;
+    saveDemoStore();
+    return {ok:true};
+  }
+  if (path === "/api/progress/dashboard"){
+    const me = demoMe();
+    const ds = demoStore.progress.ds || {};
+    const cp = ds.chapter_progress || {};
+    const ke = ds.kp_evidence || {};
+    let mastery = null;
+    const lvs = Object.values(ke).map(v=>v.level||0).filter(v=>v>0);
+    if (lvs.length) mastery = Math.round(lvs.reduce((a,b)=>a+b,0)/lvs.length/3*1000)/10;
+    const done = Object.values(cp).reduce((a,v)=>a+(v.done||0),0);
+    const corr = Object.values(cp).reduce((a,v)=>a+(v.correct||0),0);
+    const today = new Date();
+    const week = [];
+    for (let i=6;i>=0;i--){
+      const d = new Date(today.getTime()-i*86400000).toISOString().slice(0,10);
+      const cur = demoStore.daily[d] || {count:0,correct:0};
+      week.push({date:d, label:d.slice(5,7)+"/"+d.slice(8,10), count:cur.count, correct:cur.correct});
+    }
+    const exam = me.exam_date ? Math.floor((new Date(me.exam_date+"T00:00:00") - new Date(today.toISOString().slice(0,10)+"T00:00:00"))/86400000) : null;
+    const planToday = demoEnsureToday();
+    const planDone = planToday.filter(i=>i.status==="done").length;
+    const ckSet = new Set(demoStore.checkins);
+    let streak = 0;
+    let day = today;
+    if (!ckSet.has(day.toISOString().slice(0,10))) day = new Date(day.getTime()-86400000);
+    while (ckSet.has(day.toISOString().slice(0,10))){ streak++; day = new Date(day.getTime()-86400000); }
+    return {
+      email:me.email, name:me.name, target_school:me.target_school,
+      exam_date:me.exam_date, days_left:exam,
+      subjects:[{subject:"ds", name:"数据结构", mastery, done, correct:corr,
+                 streak:ds.streak||0, graduated:ds.graduated_count||0}],
+      week, streak,
+      today_plan:{total:planToday.length, done:planDone, ratio:planToday.length?Math.round(planDone/planToday.length*100)/100:null},
+      today_checked: ckSet.has(today.toISOString().slice(0,10)),
+    };
+  }
+  if (path === "/api/plan/today"){
+    const items = demoEnsureToday();
+    return {date:demoToday(), items:items.map(it=>({id:it.id, subject:it.subject,
+      subject_name:"数据结构", target_type:it.target_type||"questions", target_id:"",
+      target_count:it.target_count, done_count:it.done_count, status:it.status}))};
+  }
+  if ((m = path.match(/^\/api\/plan\/today\/(\d+)\/done$/))){
+    const id = parseInt(m[1]);
+    const items = demoEnsureToday();
+    const it = items.find(x=>x.id===id);
+    if (it){ it.status = it.status==="done" ? "todo" : "done"; saveDemoStore(); return {ok:true, status:it.status}; }
+    return {error:"not found"};
+  }
+  if (path === "/api/plan/checkin"){
+    const t = demoToday();
+    if (!demoStore.checkins.includes(t)){ demoStore.checkins.push(t); saveDemoStore(); }
+    return {ok:true, date:t, streak:1};
+  }
+  if (path === "/api/plan/papers"){
+    return {papers:[{code:"408-2021", year:2021,
+      title:"2021 年全国硕士研究生招生考试 计算机学科专业基础综合（408）",
+      total_points:150}]};
+  }
+  if ((m = path.match(/^\/api\/plan\/papers\/(.+)\/session$/)) && method === "POST"){
+    demoStore.papers.push({code:m[1], score:body.score, at:new Date().toISOString()});
+    saveDemoStore();
+    return {ok:true, session_id: demoStore.papers.length};
+  }
+  if ((m = path.match(/^\/api\/plan\/papers\/(.+)\/sessions$/))){
+    const rows = demoStore.papers.filter(p=>p.code===m[1]).map((p,i)=>({id:i+1, paper_code:p.code, score:p.score, finished_at:p.at}));
+    return {code:m[1], sessions:rows};
+  }
+  return {error:"demo: unknown endpoint " + path};
+}
+
+async function apiFetch(path, opts){
+  if (DEMO) return demoApi(path, opts);
+  const headers = {"Content-Type":"application/json", ...(opts&&opts.headers||{})};
+  if (TOKEN) headers["Authorization"] = "Bearer " + TOKEN;
+  const r = await fetch(path, {...opts, headers});
+  const data = await r.json().catch(()=>({}));
+  if (r.status === 401){ logout(true); throw new Error("登录已过期"); }
+  if (!r.ok) throw new Error(data.error || ("HTTP "+r.status));
+  return data;
+}
+
+async function probeApi(){
+  // 探测后端可达性：2.5 秒内 /api/subjects 无 200 响应 → 演示模式
+  try{
+    const ctrl = new AbortController();
+    const timer = setTimeout(()=>ctrl.abort(), 2500);
+    const r = await fetch("/api/subjects", {signal: ctrl.signal});
+    clearTimeout(timer);
+    if (r.ok) return false;
+  }catch(e){}
+  return true;
+}
+
+function enterDemo(){
+  DEMO = true;
+  ME = demoMe();
+  TOKEN = "demo-token";
+  toast("已进入演示模式（数据保存在本机浏览器）");
+}
+
+/* ── 启动（全程加固：任何异常都可见，绝不静默空白） ── */
+function bootError(msg){
+  const auth = document.getElementById("view-auth");
+  if (!auth) return;
+  auth.innerHTML = `
+    <div class="auth-wrap">
+      <div class="auth-card">
+        <div style="font-size:34px;text-align:center;margin-bottom:10px">⚠️</div>
+        <div style="font-weight:700;font-size:15px;text-align:center">页面初始化异常</div>
+        <div style="font-size:12.5px;color:var(--sub);text-align:center;margin-top:8px;word-break:break-all">${esc(msg)}</div>
+        <button class="btn pri block" style="margin-top:16px" onclick="location.reload()">刷新重试</button>
+        <div style="text-align:center;font-size:10px;color:var(--sub);margin-top:10px">build v4</div>
+      </div>
+    </div>`;
+}
+try{
+  initTheme();
+  const mode = document.getElementById("storeMode");
+  if (mode) mode.textContent = !store.usable ? "（内存模式）" : "";
+  probeApi().then(offline=>{
+    if (offline){
+      enterDemo();
+      if (TOKEN){
+        apiFetch("/api/me").then(d=>{ ME = d.me; route("home"); }).catch(()=>{ TOKEN=""; store.del("ky_token"); route("auth"); });
+      } else route("auth");
+      return;
+    }
+    if (TOKEN){
+      apiFetch("/api/me").then(d=>{
+        ME = d.me; route("home");
+      }).catch(()=>{ TOKEN=""; store.del("ky_token"); route("auth"); });
+    } else {
+      route("auth");
+    }
+  });
+}catch(e){
+  console.error("boot failed:", e);
+  bootError(e.message || String(e));
+}
+</script>
+</body>
+</html>
